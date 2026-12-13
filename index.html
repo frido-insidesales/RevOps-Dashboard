@@ -33,59 +33,72 @@ code{background:var(--page);padding:1px 5px;border-radius:4px;font-size:12px}
 @keyframes popIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
 
 /* ---------- login ---------- */
-#login{position:fixed;inset:0;overflow:hidden;display:grid;place-items:center;
-  background:linear-gradient(165deg,#0a0a0c 0%,#141414 55%,#1c1d23 100%)}
-#login .blob{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none}
-#login .blob.b1{width:460px;height:460px;opacity:.5;background:radial-gradient(circle at 30% 30%,var(--frido),transparent 72%);top:-170px;left:-150px;animation:floatA 17s ease-in-out infinite}
-#login .blob.b2{width:420px;height:420px;opacity:.4;background:radial-gradient(circle at 70% 70%,var(--blue),transparent 72%);bottom:-160px;right:-130px;animation:floatB 19s ease-in-out infinite}
-#login .blob.b3{width:280px;height:280px;opacity:.25;background:radial-gradient(circle,#fff,transparent 72%);top:38%;left:62%;animation:floatA 22s ease-in-out infinite reverse}
-@keyframes floatA{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(55px,40px) scale(1.12)}}
-@keyframes floatB{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-45px,-35px) scale(1.08)}}
-#login .card{position:relative;z-index:1;width:384px;background:rgba(255,255,255,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:18px;padding:36px 32px;box-shadow:0 30px 70px -20px rgba(0,0,0,.55);border-top:4px solid var(--frido);animation:cardIn .55s cubic-bezier(.22,1,.36,1) both}
-@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
-#login .lockup{display:flex;align-items:center;gap:10px;margin-bottom:24px}
-#login .lockup .mark{width:32px;height:32px;border-radius:9px;background-image:linear-gradient(135deg,#ffe066,var(--frido) 60%,#ffb300);color:var(--frido-ink);font-weight:800;font-size:15px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(255,180,0,.4);animation:markPulse 3.4s ease-in-out infinite}
-@keyframes markPulse{0%,100%{transform:rotate(0) scale(1)}50%{transform:rotate(6deg) scale(1.07)}}
-#login .lockup b{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
-#login h1{font-size:23px;margin-bottom:6px}
-#login p{color:var(--ink-2);margin:0 0 22px;font-size:13px}
+#login{position:fixed;inset:0;display:grid;place-items:center;background:
+  radial-gradient(1000px 560px at 12% 8%, #1a1b20 0%, #101114 55%, #0a0a0c 100%)}
+#login .card{width:368px;background:var(--surface);border-radius:16px;padding:32px;box-shadow:0 30px 60px -24px rgba(0,0,0,.4);border-top:4px solid var(--frido)}
+#login .lockup{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+#login .lockup .mark{width:26px;height:26px;border-radius:7px;background:var(--frido);color:var(--frido-ink);font-weight:800;font-size:13px;display:grid;place-items:center}
+#login .lockup b{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+#login h1{font-size:21px;margin-bottom:5px}
+#login p{color:var(--ink-2);margin:0 0 20px;font-size:13px}
 #login label{display:block;font-size:12px;font-weight:600;color:var(--ink-2);margin:0 0 5px}
-#login .field{margin-bottom:14px}
-#login input{width:100%;padding:11px 13px;border:1px solid var(--line-strong);border-radius:9px;font-size:14px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
-#login input:focus{outline:none;border-color:var(--frido);box-shadow:0 0 0 4px rgba(255,209,1,.22)}
-#login button{position:relative;overflow:hidden;width:100%;padding:12px;border:none;border-radius:9px;background-image:linear-gradient(135deg,#1a1a1a,#000);color:#fff;font-weight:650;margin-top:8px;transition:transform .15s ease,box-shadow .15s ease}
-#login button::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:shimmer 2.8s ease-in-out infinite}
-@keyframes shimmer{0%{left:-60%}100%{left:140%}}
-#login button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#login .field{margin-bottom:13px}
+#login input{width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font-size:14px;background:#fff}
+#login input:focus{outline:none;border-color:var(--frido);box-shadow:0 0 0 3px rgba(255,209,1,.25)}
+#login button{width:100%;padding:11px;border:none;border-radius:8px;background:var(--ink);color:#fff;font-weight:650;margin-top:6px}
+#login button:hover{background:#000}
 #login button:disabled{opacity:.55}
 #loginErr{color:var(--critical);font-size:12.5px;min-height:16px;margin-top:10px}
 body.locked #shell{display:none}
 body:not(.locked) #login{display:none}
 
-/* ---------- navbar (top nav, not a sidebar — a different shell from the Calling Dashboard) ---------- */
-#shell{min-height:100vh}
-.navbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:22px;padding:0 22px;height:58px;
-  background:linear-gradient(100deg,#101114,#1c1d23 60%,#101114);border-bottom:2px solid var(--frido);
-  box-shadow:0 2px 18px rgba(0,0,0,.22)}
-.navbar .lockup{display:flex;align-items:center;gap:9px;flex:none}
-.navbar .lockup .mark{width:28px;height:28px;border-radius:8px;background-image:linear-gradient(135deg,#ffe066,var(--frido) 60%,#ffb300);color:var(--frido-ink);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none;box-shadow:0 2px 8px rgba(255,180,0,.35)}
-.navbar .lockup .t1{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#7b808c;line-height:1.15}
-.navbar .lockup .t2{font-size:13.5px;font-weight:650;color:#fff;letter-spacing:-.01em;line-height:1.15}
-.navbar nav{position:relative;display:flex;gap:2px;flex:1;height:100%;overflow-x:auto}
-.navbar nav button{position:relative;z-index:1;display:flex;align-items:center;gap:7px;border:none;background:transparent;color:var(--sidebar-ink);padding:0 13px;height:100%;font-size:12.5px;font-weight:600;white-space:nowrap;transition:color .18s ease}
-.navbar nav button svg{flex:none;opacity:.7;transition:opacity .18s ease}
-.navbar nav button:hover{color:#fff}
-.navbar nav button[aria-selected=true]{color:#fff}
-.navbar nav button[aria-selected=true] svg{opacity:1;color:var(--frido)}
-.tab-indicator{position:absolute;bottom:0;height:2.5px;left:0;width:0;background:var(--frido);border-radius:2px 2px 0 0;box-shadow:0 0 10px rgba(255,209,1,.7);transition:left .32s cubic-bezier(.22,1,.36,1),width .32s cubic-bezier(.22,1,.36,1)}
-.navbar .who{display:flex;align-items:center;gap:9px;flex:none}
-.navbar .who .av{width:26px;height:26px;border-radius:50%;background:#1c1d22;color:var(--frido);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;border:1px solid var(--sidebar-line)}
-.navbar .who .name{font-size:12px;color:#fff;font-weight:600;line-height:1.15}
-.navbar .who .role{font-size:10px;color:#7b808c;line-height:1.15}
-.navbar .signout{padding:6px 11px;border:1px solid var(--sidebar-line);border-radius:7px;background:transparent;color:var(--sidebar-ink);font-size:11.5px;transition:background .15s ease,color .15s ease;flex:none}
-.navbar .signout:hover{background:#22232a;color:#fff}
+/* ---------- login revenue-ops animation layer ---------- */
+#login .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#login .fx .grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,209,1,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,209,1,.05) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(900px 600px at 50% 40%,#000 10%,transparent 72%)}
+#login .fx .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,1,.16),transparent 70%);top:-140px;right:-160px;animation:glowDrift 9s ease-in-out infinite alternate}
+#login .fx .glow2{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(37,125,224,.14),transparent 70%);bottom:-140px;left:-120px;animation:glowDrift 11s ease-in-out infinite alternate-reverse}
+@keyframes glowDrift{from{transform:translate(0,0) scale(1)}to{transform:translate(-24px,26px) scale(1.08)}}
+#login .fx .chip{position:absolute;display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,209,1,.22);color:var(--frido);animation:chipFloat 6s ease-in-out infinite;backdrop-filter:blur(2px)}
+@keyframes chipFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(-4deg)}}
+#login .fx .c1{width:46px;height:46px;top:14%;left:10%;animation-delay:.1s}
+#login .fx .c2{width:38px;height:38px;top:66%;left:16%;animation-delay:1.3s;color:#59b7ff;border-color:rgba(89,183,255,.25)}
+#login .fx .c3{width:42px;height:42px;top:22%;right:11%;animation-delay:.7s}
+#login .fx .c4{width:34px;height:34px;top:72%;right:16%;animation-delay:2s;color:#59b7ff;border-color:rgba(89,183,255,.25)}
+#login .fx .c5{width:30px;height:30px;top:46%;left:6%;animation-delay:2.6s}
+#login .fx .ticker{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;gap:28px;font-size:11px;letter-spacing:.08em;color:rgba(255,255,255,.38);text-transform:uppercase;font-weight:650}
+#login .fx .ticker span{display:flex;align-items:center;gap:6px}
+#login .fx .ticker .dot{width:5px;height:5px;border-radius:50%;background:var(--frido);animation:dotPulse 1.8s ease-in-out infinite}
+@keyframes dotPulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.4)}}
+#login .fx .trend{position:absolute;top:50%;left:50%;transform:translate(-50%,-62%);width:300px;height:100px;opacity:.5}
+#login .fx .trend path{stroke-dasharray:420;stroke-dashoffset:420;animation:trendDraw 2.6s cubic-bezier(.22,1,.36,1) .3s forwards}
+@keyframes trendDraw{to{stroke-dashoffset:0}}
+#login .card{position:relative;z-index:2;animation:cardRise .5s cubic-bezier(.22,1,.36,1) both}
+@keyframes cardRise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
 
-.topbar{display:flex;align-items:center;gap:14px;padding:15px 26px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:40}
+/* ---------- shell ---------- */
+#shell{display:flex;min-height:100vh}
+.sidebar{width:222px;flex:none;background:var(--sidebar);color:var(--sidebar-ink);display:flex;flex-direction:column;padding:18px 12px;border-right:1px solid var(--sidebar-line)}
+.sidebar .lockup{display:flex;align-items:center;gap:9px;padding:4px 8px 18px}
+.sidebar .lockup .mark{width:26px;height:26px;border-radius:7px;background:var(--frido);color:var(--frido-ink);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.sidebar .lockup .t1{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#6b707c}
+.sidebar .lockup .t2{font-size:14px;font-weight:650;color:#fff;letter-spacing:-.01em}
+.sidebar nav{display:flex;flex-direction:column;gap:1px}
+.sidebar nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;background:transparent;color:var(--sidebar-ink);padding:9px 10px;border-radius:8px;font-size:13px;font-weight:500}
+.sidebar nav button svg{flex:none;opacity:.8}
+.sidebar nav button:hover{background:#16171b}
+.sidebar nav button[aria-selected=true]{background:var(--sidebar-active);color:#fff;box-shadow:inset 2px 0 0 var(--frido)}
+.sidebar nav button[aria-selected=true] svg{opacity:1;color:var(--frido)}
+.sidebar .spacer{flex:1}
+.sidebar .foot{border-top:1px solid var(--sidebar-line);padding-top:13px;margin-top:8px}
+.sidebar .who{display:flex;align-items:center;gap:9px;padding:0 4px 10px}
+.sidebar .who .av{width:27px;height:27px;border-radius:50%;background:#1c1d22;color:var(--frido);display:grid;place-items:center;font-size:11.5px;font-weight:700;flex:none}
+.sidebar .who .name{font-size:12.5px;color:#fff;font-weight:600}
+.sidebar .who .role{font-size:10.5px;color:#6b707c}
+.sidebar .signout{width:100%;padding:7px;border:1px solid var(--sidebar-line);border-radius:7px;background:transparent;color:var(--sidebar-ink);font-size:12px}
+.sidebar .signout:hover{background:#16171b;color:#fff}
+
+.content{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:14px;padding:15px 26px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
 .topbar h2{font-size:17.5px}
 .status{font-size:11.5px;color:var(--ink-2);display:flex;align-items:center;gap:6px}
 .status .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
@@ -199,6 +212,19 @@ input.date-f{padding:7px 10px;border:1px solid var(--line-strong);border-radius:
 .not-admin-notice{background:#fef3dc;color:#8a5a06;border-radius:10px;padding:12px 15px;font-size:12.5px;margin-bottom:14px}
 .hide{display:none !important}
 
+/* ---------- recovery plan ---------- */
+.rp-date{padding:5px 6px;border:1px solid var(--line-strong);border-radius:6px;font-size:12px;font-family:inherit;width:124px}
+.rp-status{padding:5px 6px;border:1px solid var(--line-strong);border-radius:6px;font-size:12px;font-family:inherit}
+.rp-status[data-s="Not Started"]{color:var(--ink-2)}
+.rp-status[data-s="Call Done"]{color:#1757ac}
+.rp-status[data-s="Promised"]{color:#8a5a06}
+.rp-status[data-s="Paid"]{color:var(--good-text)}
+.rp-status[data-s="Broken Promise"]{color:var(--critical)}
+.rp-save{opacity:0;transition:opacity .15s ease}
+tr.rp-dirty .rp-save{opacity:1}
+.rp-today{background:#fff6cf}
+.rp-overdue{background:#fbe6e6}
+
 /* ---------- placeholder ---------- */
 .soon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px;color:var(--ink-2);text-align:center}
 .soon .mark{width:50px;height:50px;border-radius:50%;background:var(--page);border:1px solid var(--border);display:grid;place-items:center;margin-bottom:14px}
@@ -210,7 +236,17 @@ input.date-f{padding:7px 10px;border:1px solid var(--line-strong);border-radius:
 <body class="locked">
 
 <div id="login">
-  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div class="fx">
+    <div class="grid"></div>
+    <div class="glow"></div><div class="glow2"></div>
+    <svg class="trend" viewBox="0 0 300 100"><path d="M4 86 L54 64 L96 72 L140 40 L188 48 L232 18 L296 10" fill="none" stroke="#ffd101" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="chip c1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 12.5c0 1.1 1 2 2.4 2 1.5 0 2.6-.7 2.6-1.8 0-2.4-5-1-5-3.4 0-1.1 1.1-1.8 2.6-1.8 1.3 0 2.3.9 2.4 2M12 7.3v1.1M12 15.6v1.1"/></svg></div>
+    <div class="chip c2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg></div>
+    <div class="chip c3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+    <div class="chip c4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></div>
+    <div class="chip c5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 12.5c0 1.1 1 2 2.4 2 1.5 0 2.6-.7 2.6-1.8 0-2.4-5-1-5-3.4 0-1.1 1.1-1.8 2.6-1.8 1.3 0 2.3.9 2.4 2M12 7.3v1.1M12 15.6v1.1"/></svg></div>
+    <div class="ticker"><span><span class="dot"></span>Receivables</span><span><span class="dot" style="animation-delay:.4s"></span>Collections</span><span><span class="dot" style="animation-delay:.8s"></span>Recovery</span></div>
+  </div>
   <form class="card" id="loginForm">
     <div class="lockup"><span class="mark">F</span><b>Frido</b></div>
     <h1>Revenue Operations</h1>
@@ -223,32 +259,37 @@ input.date-f{padding:7px 10px;border:1px solid var(--line-strong);border-radius:
 </div>
 
 <div id="shell">
-  <header class="navbar">
+  <aside class="sidebar">
     <div class="lockup"><span class="mark">F</span><div><div class="t1">Frido</div><div class="t2">Revenue Ops</div></div></div>
     <nav id="navTabs">
-      <span class="tab-indicator" id="tabIndicator"></span>
       <button data-v="overview" aria-selected="true">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>
         Receivables &amp; Ageing</button>
       <button data-v="parties" aria-selected="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg>
         Agent &amp; Dealer</button>
       <button data-v="reminders" aria-selected="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5a8.5 8.5 0 1 1 3.3 6.7L3 19l.9-3.2A8.4 8.4 0 0 1 3 11.5Z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11.5a8.5 8.5 0 1 1 3.3 6.7L3 19l.9-3.2A8.4 8.4 0 0 1 3 11.5Z"/></svg>
         WhatsApp Reminders</button>
       <button data-v="payment" aria-selected="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
         Record Payment</button>
+      <button data-v="recovery" aria-selected="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+        Recovery Plan</button>
       <button data-v="dso" aria-selected="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 4 8-9"/><path d="M15 7h5v5"/></svg>
         Collections &amp; DSO</button>
       <button data-v="revops" aria-selected="false">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12h8M12 8v8"/></svg>
         Revenue Ops</button>
     </nav>
-    <div class="who"><div class="av" id="avatar">–</div><div><div class="name" id="whoName">–</div><div class="role" id="whoRole">–</div></div></div>
-    <button class="signout" id="logoutBtn">Sign out</button>
-  </header>
+    <div class="spacer"></div>
+    <div class="foot">
+      <div class="who"><div class="av" id="avatar">–</div><div><div class="name" id="whoName">–</div><div class="role" id="whoRole">–</div></div></div>
+      <button class="signout" id="logoutBtn">Sign out</button>
+    </div>
+  </aside>
 
   <div class="content">
     <div class="topbar">
@@ -363,6 +404,23 @@ input.date-f{padding:7px 10px;border:1px solid var(--line-strong);border-radius:
         </div>
       </section>
 
+      <!-- ===== Recovery Plan ===== -->
+      <section class="view" id="view-recovery">
+        <div class="card" style="max-height:78vh;overflow:auto;position:relative;padding-top:0">
+          <div class="filter-bar">
+            <div class="hd"><h3>Recovery plan</h3></div>
+            <p class="sub" id="recoverySub">Log a call date, a promise date and a status for each outstanding invoice. On the promise date, the agent gets an automatic email reminder.</p>
+            <input class="search" id="recoverySearch" placeholder="Search invoice, dealer or agent…">
+            <span class="fb-label">Status</span>
+            <select class="filter" id="recoveryStatusFilter">
+              <option value="">All statuses</option>
+              <option>Not Started</option><option>Call Done</option><option>Promised</option><option>Paid</option><option>Broken Promise</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto"><table id="recoveryTable"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+
       <!-- ===== Collections & DSO ===== -->
       <section class="view" id="view-dso">
         <div class="card">
@@ -457,37 +515,39 @@ function afterLogin(){
   $("avatar").textContent = initials(AUTH.name);
   $("notAdminNotice").classList.toggle("hide", AUTH.role === "Admin");
   $("paySubmitBtn").disabled = AUTH.role !== "Admin";
+  $("recoverySub").textContent = AUTH.role === "Admin"
+    ? "Log a call date, a promise date and a status for each outstanding invoice. On the promise date, that agent gets an automatic email reminder."
+    : "Log a call date, a promise date and a status for your outstanding invoices. On the promise date, you'll get an automatic email reminder here.";
   load();
   if(refreshTimer) clearInterval(refreshTimer);
   refreshTimer = setInterval(load, CONFIG.AUTO_REFRESH_MS);
-  requestAnimationFrame(moveIndicator);
 }
 if(AUTH.token && AUTH.exp && Date.now() < AUTH.exp){ hideLogin(); afterLogin(); } else { showLogin(); }
 
 /* ---------- nav ---------- */
-const PAGE_TITLE = { overview:"Receivables &amp; Ageing", parties:"Agent &amp; Dealer Outstanding", reminders:"WhatsApp Reminders", payment:"Record Payment", dso:"Collections &amp; DSO", revops:"Revenue Ops" };
-function moveIndicator(){
-  const active = document.querySelector("#navTabs button[aria-selected=true]");
-  const ind = $("tabIndicator");
-  if(!active || !ind) return;
-  ind.style.left = active.offsetLeft + "px";
-  ind.style.width = active.offsetWidth + "px";
-}
+const PAGE_TITLE = { overview:"Receivables &amp; Ageing", parties:"Agent &amp; Dealer Outstanding", reminders:"WhatsApp Reminders", payment:"Record Payment", recovery:"Recovery Plan", dso:"Collections &amp; DSO", revops:"Revenue Ops" };
 $("navTabs").addEventListener("click", e => {
   const b = e.target.closest("button[data-v]"); if(!b) return;
   document.querySelectorAll("#navTabs button").forEach(x=>x.setAttribute("aria-selected", x===b));
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   $("view-"+b.dataset.v).classList.add("active");
   $("pageTitle").innerHTML = PAGE_TITLE[b.dataset.v];
-  moveIndicator();
 });
-window.addEventListener("resize", moveIndicator);
 $("refreshBtn").addEventListener("click", load);
 $("exportBtn").addEventListener("click", async () => {
-  const btn = $("exportBtn"); btn.disabled = true; const old = btn.textContent; btn.textContent = "Exporting…";
+  const btn = $("exportBtn"); btn.disabled = true; const old = btn.textContent; btn.textContent = "Building report…";
   try{
-    const r = await api({ action:"exportReport", token:AUTH.token });
-    toast(r.ok ? `Report emailed to ${r.emailedTo}.` : (r.error||"Could not export."));
+    const r = await api({ action:"exportTemplateReport", token:AUTH.token });
+    if(r.ok){
+      const byteChars = atob(r.base64);
+      const bytes = new Uint8Array(byteChars.length);
+      for(let i=0;i<byteChars.length;i++) bytes[i] = byteChars.charCodeAt(i);
+      const blob = new Blob([bytes], { type:r.mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = r.filename; document.body.appendChild(a); a.click();
+      a.remove(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+      toast("Report downloaded: " + r.filename);
+    } else { toast(r.error||"Could not export."); }
   }catch(err){ toast("Could not reach the server."); }
   btn.disabled = false; btn.textContent = old;
 });
@@ -501,7 +561,7 @@ async function load(){
     DATA = r;
     $("statusDot").style.background = "var(--good)";
     $("statusLine").textContent = "Live · updated " + new Date(r.generatedAt).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"}) + " · auto-refreshes every " + Math.round(CONFIG.AUTO_REFRESH_MS/1000) + "s";
-    renderOverview(); renderParties(); renderReminders(); renderCharts(); renderInvoiceList();
+    renderOverview(); renderParties(); renderReminders(); renderCharts(); renderInvoiceList(); renderRecoveryPlan();
   }catch(err){
     $("statusDot").style.background = "var(--critical)";
     $("statusLine").textContent = "Could not load data.";
@@ -740,6 +800,60 @@ $("paymentForm").addEventListener("submit", async e => {
     } else { toast(r.error || "Could not record payment."); }
   }catch(err){ toast("Could not reach the server."); }
   btn.disabled = AUTH.role !== "Admin"; btn.textContent = old;
+});
+
+/* ---------- recovery plan ---------- */
+function todayIso_(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+const RP_STATUSES = ["Not Started","Call Done","Promised","Paid","Broken Promise"];
+function rpStatusOptions(sel){
+  return RP_STATUSES.map(s=>`<option value="${s}" ${s===sel?"selected":""}>${s}</option>`).join("");
+}
+function renderRecoveryPlan(){
+  const today = todayIso_();
+  const q = ($("recoverySearch").value||"").toLowerCase();
+  const statusVal = $("recoveryStatusFilter").value;
+  let list = (DATA.invoices||[]).filter(x => x.outstanding>0 && x.finalMode!=="Full Paid");
+  if(q) list = list.filter(x => (x.invoice+" "+x.dealer+" "+x.agent).toLowerCase().includes(q));
+  if(statusVal) list = list.filter(x => (x.recoveryStatus||"Not Started") === statusVal || (statusVal==="Not Started" && !x.recoveryStatus));
+  list.sort((a,b) => {
+    const pa = a.recoveryPromiseDateIso||"9999", pb = b.recoveryPromiseDateIso||"9999";
+    if(pa!==pb) return pa<pb?-1:1;
+    return b.outstanding - a.outstanding;
+  });
+  $("recoveryTable").querySelector("thead").innerHTML =
+    `<tr><th>Invoice</th><th>Dealer</th><th>Agent</th><th class="num">Outstanding</th><th>Call date</th><th>Promise date</th><th>Payment date</th><th>Status</th><th></th></tr>`;
+  $("recoveryTable").querySelector("tbody").innerHTML = list.slice(0,500).map((x,i) => {
+    const rowCls = x.recoveryPromiseDateIso === today ? "rp-today" : (x.recoveryPromiseDateIso && x.recoveryPromiseDateIso < today && x.recoveryStatus !== "Paid") ? "rp-overdue" : "";
+    return `<tr data-row="${x.sheetRow}" class="${rowCls}" style="animation-delay:${Math.min(i*14,300)}ms">
+      <td>${esc(x.invoice)}</td><td>${esc(x.dealer)}</td><td>${esc(x.agent)}</td>
+      <td class="num"><b>${inr(x.outstanding)}</b></td>
+      <td><input type="date" class="rp-date" data-f="call" value="${x.recoveryCallDateIso||""}"></td>
+      <td><input type="date" class="rp-date" data-f="promise" value="${x.recoveryPromiseDateIso||""}"></td>
+      <td><input type="date" class="rp-date" data-f="payment" value="${x.recoveryPaymentDateIso||""}"></td>
+      <td><select class="rp-status" data-f="status" data-s="${esc(x.recoveryStatus||"Not Started")}">${rpStatusOptions(x.recoveryStatus||"Not Started")}</select></td>
+      <td><button class="btn mini gold rp-save" data-act="save">Save</button></td>
+    </tr>`;
+  }).join("") || `<tr><td class="empty" colspan="9">Nothing outstanding here.</td></tr>`;
+  if(list.length>500) toast(`Showing the top 500 of ${list.length} — narrow the search to see fewer.`);
+}
+$("recoverySearch").addEventListener("input", renderRecoveryPlan);
+$("recoveryStatusFilter").addEventListener("change", renderRecoveryPlan);
+$("recoveryTable").addEventListener("input", e => {
+  const tr = e.target.closest("tr[data-row]"); if(!tr) return;
+  tr.classList.add("rp-dirty");
+  if(e.target.matches("select.rp-status")) e.target.dataset.s = e.target.value;
+});
+$("recoveryTable").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-act='save']"); if(!btn) return;
+  const tr = e.target.closest("tr[data-row]");
+  const sheetRow = Number(tr.dataset.row);
+  const get = f => tr.querySelector(`[data-f="${f}"]`).value;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = "Saving…";
+  try{
+    const r = await api({ action:"updateRecoveryPlan", token:AUTH.token, sheetRow, callDate:get("call"), promiseDate:get("promise"), paymentDate:get("payment"), status:get("status") });
+    if(r.ok){ tr.classList.remove("rp-dirty"); toast("Recovery plan saved."); load(); }
+    else { toast(r.error||"Could not save."); btn.disabled=false; btn.textContent=old; }
+  }catch(err){ toast("Could not reach the server."); btn.disabled=false; btn.textContent=old; }
 });
 
 /* ---------- charts (inline SVG) ---------- */
