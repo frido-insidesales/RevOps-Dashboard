@@ -225,6 +225,21 @@ tr.rp-dirty .rp-save{opacity:1}
 .rp-today{background:#fff6cf}
 .rp-overdue{background:#fbe6e6}
 
+/* ---------- dealer drill-down ---------- */
+tr.dealer-row{cursor:pointer}
+tr.dealer-row:hover{background:var(--page)}
+tr.dealer-row .chev{display:inline-block;width:9px;height:9px;border-right:2px solid var(--ink-2);border-bottom:2px solid var(--ink-2);transform:rotate(-45deg);margin-right:9px;transition:transform .15s ease;vertical-align:1px}
+tr.dealer-row[aria-expanded="true"] .chev{transform:rotate(45deg)}
+tr.dealer-detail td{background:#fafbfc;padding:0;border-bottom:1px solid var(--line)}
+.dealer-detail-wrap{padding:12px 16px 16px 40px}
+.dealer-detail-wrap table{font-size:12px}
+.dealer-detail-wrap th{font-size:10px}
+.ledger-box{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line-strong);border-radius:9px;padding:9px 12px;margin-bottom:10px;font-size:12.5px}
+.ledger-box .lbl{color:var(--ink-2);flex:none}
+.ledger-box .files{display:flex;flex-wrap:wrap;gap:7px;flex:1}
+.ledger-box .flink{display:inline-flex;align-items:center;gap:5px;background:var(--page);border:1px solid var(--line-strong);border-radius:7px;padding:4px 9px;font-size:12px;color:var(--blue);text-decoration:none}
+.ledger-box .flink:hover{border-color:var(--frido)}
+
 /* ---------- placeholder ---------- */
 .soon{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px;color:var(--ink-2);text-align:center}
 .soon .mark{width:50px;height:50px;border-radius:50%;background:var(--page);border:1px solid var(--border);display:grid;place-items:center;margin-bottom:14px}
@@ -304,6 +319,16 @@ tr.rp-dirty .rp-save{opacity:1}
     <main>
       <!-- ===== Overview & Ageing ===== -->
       <section class="view active" id="view-overview">
+        <div class="card" style="padding-bottom:14px">
+          <div class="hd"><h3>Period</h3></div>
+          <p class="sub" id="overviewRangeSub">Showing all invoices on file.</p>
+          <span class="toggle" id="overviewRangeToggle">
+            <button data-r="all" aria-selected="true">All Time</button>
+            <button data-r="mtd" aria-selected="false">This Month</button>
+            <button data-r="last" aria-selected="false">Last Month</button>
+            <button data-r="quarter" aria-selected="false">This Quarter</button>
+          </span>
+        </div>
         <div class="kpi-row">
           <div class="kpi">
             <div class="top"><div class="icon" style="background:#e8f0fc;color:#1757ac"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 19V7l4-4 4 4 4-4 4 4v12"/></svg></div><svg class="spark" id="sTotal"></svg></div>
@@ -335,7 +360,7 @@ tr.rp-dirty .rp-save{opacity:1}
         <div class="card" style="max-height:78vh;overflow:auto;position:relative;padding-top:0">
           <div class="filter-bar">
             <div class="hd"><h3>Outstanding by agent, dealer or invoice</h3></div>
-            <p class="sub">Sorted by outstanding, highest first. Switch to Invoice-wise for per-invoice status with filters.</p>
+            <p class="sub">Sorted by outstanding, highest first. In Dealer-wise, click a dealer to see their open invoices and ledger. Switch to Invoice-wise for per-invoice status with filters.</p>
             <span class="toggle" id="partyToggle">
               <button data-p="agent" aria-selected="true">Agent-wise</button>
               <button data-p="dealer" aria-selected="false">Dealer-wise</button>
@@ -345,11 +370,27 @@ tr.rp-dirty .rp-save{opacity:1}
             <span id="invoiceFilters" class="hide">
               <span class="fb-label">Status</span>
               <select class="filter" id="statusFilter"><option value="">All statuses</option></select>
-              <span class="fb-label">From</span>
-              <input class="date-f" id="dateFrom" type="date">
-              <span class="fb-label">To</span>
-              <input class="date-f" id="dateTo" type="date">
+              <span class="toggle" id="invoiceRangeToggle" style="vertical-align:middle;margin:0 6px 14px 6px">
+                <button data-r="all" aria-selected="true">All Time</button>
+                <button data-r="mtd" aria-selected="false">This Month</button>
+                <button data-r="last" aria-selected="false">Last Month</button>
+                <button data-r="quarter" aria-selected="false">This Quarter</button>
+              </span>
+              <details style="display:inline-block;vertical-align:middle;margin-bottom:14px">
+                <summary style="display:inline-block;cursor:pointer;font-size:11.5px;color:var(--ink-2);font-weight:650">Custom dates</summary>
+                <span class="fb-label">From</span>
+                <input class="date-f" id="dateFrom" type="date">
+                <span class="fb-label">To</span>
+                <input class="date-f" id="dateTo" type="date">
+              </details>
               <button class="clear-filters" id="clearFilters">Clear filters</button>
+            </span>
+            <span id="ledgerUploadBar" class="hide">
+              <span class="fb-label">Upload ledger for</span>
+              <select class="filter" id="ledgerDealerSelect"></select>
+              <input type="file" id="ledgerFileInput" style="display:inline-block;vertical-align:middle;margin:0 8px 14px;font-size:12px;max-width:220px">
+              <button class="btn mini gold" id="ledgerUploadBtn" style="vertical-align:middle;margin-bottom:14px">Upload</button>
+              <span id="ledgerUploadStatus" class="sub" style="display:inline-block;margin:0 0 14px 8px"></span>
             </span>
           </div>
           <div style="overflow-x:auto"><table id="partyTable"><thead></thead><tbody></tbody></table></div>
@@ -475,6 +516,19 @@ const store = {
 let AUTH = store.get("revops_auth") || { token:"", name:"", role:"" };
 let DATA = null;
 let partyMode = "agent";
+let overviewRange = "all";
+let expandedDealers = new Set();
+let ledgerCache = {}; // dealer name (lowercase) -> {loading, files:[{name,webUrl,modified}]} | {error}
+function overviewRangeBounds(mode){
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const fmt = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const disp = iso => iso.split("-").reverse().join("/");
+  if(mode==="mtd"){ const from=fmt(new Date(y,m,1)), to=fmt(now); return { from, to, label:"this month", dispFrom:disp(from), dispTo:disp(to) }; }
+  if(mode==="last"){ const from=fmt(new Date(y,m-1,1)), to=fmt(new Date(y,m,0)); return { from, to, label:"last month", dispFrom:disp(from), dispTo:disp(to) }; }
+  if(mode==="quarter"){ const qStart=Math.floor(m/3)*3; const from=fmt(new Date(y,qStart,1)), to=fmt(now); return { from, to, label:"this quarter", dispFrom:disp(from), dispTo:disp(to) }; }
+  return { from:null, to:null, label:"all time" };
+}
 let refreshTimer = null;
 let proofBase64 = "", proofFilename = "";
 
@@ -532,6 +586,12 @@ $("navTabs").addEventListener("click", e => {
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   $("view-"+b.dataset.v).classList.add("active");
   $("pageTitle").innerHTML = PAGE_TITLE[b.dataset.v];
+});
+$("overviewRangeToggle").addEventListener("click", e => {
+  const b = e.target.closest("button[data-r]"); if(!b) return;
+  overviewRange = b.dataset.r;
+  document.querySelectorAll("#overviewRangeToggle button").forEach(x=>x.setAttribute("aria-selected", x===b));
+  if(DATA) renderOverview();
 });
 $("refreshBtn").addEventListener("click", load);
 $("exportBtn").addEventListener("click", async () => {
@@ -606,21 +666,39 @@ function deltaEl(id, curr, prev, goodIsUp){
   el.textContent = (pct>0?"+":"") + pct + "% vs last month";
 }
 function renderOverview(){
-  const s = DATA.summary;
-  animateNumber($("kTotal"), s.totalInvoice, inr);
-  animateNumber($("kReceived"), s.totalReceived, inr);
-  animateNumber($("kOutstanding"), s.totalOutstanding, inr);
-  const rate = s.totalInvoice ? Math.round(s.totalReceived/s.totalInvoice*100) : 0;
+  const bounds = overviewRangeBounds(overviewRange);
+  const all = DATA.invoices||[];
+  const filtered = bounds.from ? all.filter(x => x.dateIso && x.dateIso>=bounds.from && x.dateIso<=bounds.to) : all;
+
+  $("overviewRangeSub").textContent = bounds.from
+    ? `Showing ${filtered.length.toLocaleString("en-IN")} invoice(s) dated ${bounds.dispFrom} – ${bounds.dispTo} (${bounds.label}).`
+    : `Showing all ${filtered.length.toLocaleString("en-IN")} invoices on file.`;
+
+  let totalInvoice=0, totalReceived=0, totalOutstanding=0;
+  const buckets = {};
+  filtered.forEach(x => {
+    totalInvoice += x.total; totalReceived += x.received; totalOutstanding += x.outstanding;
+    if(!buckets[x.osCategory]) buckets[x.osCategory] = { count:0, amount:0 };
+    buckets[x.osCategory].count++; buckets[x.osCategory].amount += x.outstanding;
+  });
+
+  animateNumber($("kTotal"), totalInvoice, inr);
+  animateNumber($("kReceived"), totalReceived, inr);
+  animateNumber($("kOutstanding"), totalOutstanding, inr);
+  const rate = totalInvoice ? Math.round(totalReceived/totalInvoice*100) : 0;
   animateNumber($("kRate"), rate, n => Math.round(n) + "%");
 
   const trend = DATA.dsoTrend||[];
-  if(trend.length>=2){
+  const showDeltas = overviewRange === "all";
+  if(showDeltas && trend.length>=2){
     const a=trend[trend.length-2], b=trend[trend.length-1];
     deltaEl("dTotal", b.sales, a.sales, true);
     deltaEl("dReceived", b.received, a.received, true);
     deltaEl("dOutstanding", b.outstanding, a.outstanding, false);
     const r1 = a.sales? a.received/a.sales*100:0, r2 = b.sales? b.received/b.sales*100:0;
     deltaEl("dRate", r2, r1, true);
+  } else {
+    ["dTotal","dReceived","dOutstanding","dRate"].forEach(id => { $(id).textContent=""; });
   }
   sparkline($("sTotal"), trend.map(t=>t.sales), "#1757ac");
   sparkline($("sReceived"), trend.map(t=>t.received), "#0aac23");
@@ -630,7 +708,8 @@ function renderOverview(){
   const order = ["Paid","Within Credit Period","Current","Overdue 1-30 Days","Overdue 31-45 Days","Overdue 46-60 Days","Overdue 61-90 Days","Overdue 91-180 Days","Overdue 180-365 Days","Above 365 Days"];
   const colorFor = cat => cat==="Paid" ? "var(--good)" : cat==="Within Credit Period" ? "var(--blue)" : cat==="Current" ? "#9dc8f7" :
     /1-30/.test(cat) ? "var(--warning)" : /31-45|46-60/.test(cat) ? "var(--serious)" : "var(--critical)";
-  const rows = (DATA.ageing||[]).slice().sort((a,b)=> order.indexOf(a.category) - order.indexOf(b.category));
+  const rows = Object.keys(buckets).map(k => ({ category:k, count:buckets[k].count, amount:buckets[k].amount }))
+    .sort((a,b)=> order.indexOf(a.category) - order.indexOf(b.category));
   const max = Math.max(1, ...rows.map(r=>r.amount));
   $("ageingBars").innerHTML = rows.map(r => `
     <div class="ageing-row">
@@ -660,6 +739,16 @@ function populateStatusFilter(){
 function renderParties(){
   const q = ($("partySearch").value||"").toLowerCase();
   $("invoiceFilters").classList.toggle("hide", partyMode !== "invoice");
+  const showLedgerBar = partyMode === "dealer" && AUTH.role === "Admin";
+  $("ledgerUploadBar").classList.toggle("hide", !showLedgerBar);
+  if(showLedgerBar){
+    const sel = $("ledgerDealerSelect");
+    const names = (DATA.dealerWise||[]).map(x=>x.dealer).slice().sort((a,b)=>a.localeCompare(b));
+    if(sel.dataset.count != names.length){
+      sel.innerHTML = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
+      sel.dataset.count = names.length;
+    }
+  }
 
   if(partyMode === "invoice"){
     populateStatusFilter();
@@ -697,11 +786,58 @@ function renderParties(){
   $("partyTable").querySelector("tbody").innerHTML = filtered.map((x,i) => {
     const riskCls = x.overdueAmount > 0.5*x.outstanding && x.outstanding>0 ? "risk-high" : x.overdueAmount>0 ? "risk-mid" : "";
     const delay = `style="animation-delay:${Math.min(i*20,350)}ms"`;
-    return partyMode==="agent"
-    ? `<tr ${delay}><td>${esc(x.agent)}</td><td class="num">${x.orders}</td><td class="num">${inr(x.totalInvoice)}</td><td class="num">${inr(x.received)}</td><td class="num"><b>${inr(x.outstanding)}</b></td><td class="num ${riskCls}">${inr(x.overdueAmount)}</td>
-        <td><button class="btn mini gold" data-act="email-agent" data-agent="${esc(x.agent)}" ${x.hasEmail && isAdmin ? "" : "disabled"}>${x.hasEmail ? "Email outstanding" : "No email on file"}</button></td></tr>`
-    : `<tr ${delay}><td>${esc(x.dealer)}</td><td>${esc(x.phone)||"–"}</td><td class="num">${x.orders}</td><td class="num">${inr(x.totalInvoice)}</td><td class="num">${inr(x.received)}</td><td class="num"><b>${inr(x.outstanding)}</b></td><td class="num ${riskCls}">${inr(x.overdueAmount)}</td></tr>`;
+    if(partyMode==="agent"){
+      return `<tr ${delay}><td>${esc(x.agent)}</td><td class="num">${x.orders}</td><td class="num">${inr(x.totalInvoice)}</td><td class="num">${inr(x.received)}</td><td class="num"><b>${inr(x.outstanding)}</b></td><td class="num ${riskCls}">${inr(x.overdueAmount)}</td>
+        <td><button class="btn mini gold" data-act="email-agent" data-agent="${esc(x.agent)}" ${x.hasEmail && isAdmin ? "" : "disabled"}>${x.hasEmail ? "Email outstanding" : "No email on file"}</button></td></tr>`;
+    }
+    const expanded = expandedDealers.has(x.dealer);
+    const main = `<tr ${delay} class="dealer-row" data-dealer="${esc(x.dealer)}" aria-expanded="${expanded}"><td><span class="chev"></span>${esc(x.dealer)}</td><td>${esc(x.phone)||"–"}</td><td class="num">${x.orders}</td><td class="num">${inr(x.totalInvoice)}</td><td class="num">${inr(x.received)}</td><td class="num"><b>${inr(x.outstanding)}</b></td><td class="num ${riskCls}">${inr(x.overdueAmount)}</td></tr>`;
+    return main + (expanded ? buildDealerDetailRow(x.dealer) : "");
   }).join("") || `<tr><td class="empty" colspan="7">No matches.</td></tr>`;
+}
+function buildDealerDetailRow(dealerName){
+  const dealerInvoices = (DATA.invoices||[]).filter(x => x.dealer === dealerName);
+  const open = dealerInvoices.filter(x => x.outstanding > 0.5).sort((a,b)=> b.outstanding - a.outstanding);
+  const paidCount = dealerInvoices.length - open.length;
+  const rows = open.map(x => `
+    <tr>
+      <td>${esc(x.invoice)}</td>
+      <td>${esc(x.date)||"–"}</td>
+      <td>${esc(x.dueDate)||"–"}</td>
+      <td class="num">${inr(x.total)}</td>
+      <td class="num"><b>${inr(x.outstanding)}</b></td>
+      <td><span class="status-pill" style="background:${STATUS_BG(x.osCategory)};color:${STATUS_COLOR(x.osCategory)}">${esc(x.osCategory)}</span></td>
+      <td class="num ${x.ageing>45?'risk-high':x.ageing>0?'risk-mid':''}">${x.ageing>0?x.ageing+"d":"–"}</td>
+    </tr>`).join("") || `<tr><td class="empty" colspan="7">No open invoices — fully paid.</td></tr>`;
+
+  const key = dealerName.toLowerCase();
+  const lc = ledgerCache[key];
+  let ledgerHtml;
+  if(!lc || lc.loading) ledgerHtml = `<span style="color:var(--ink-2)">Loading ledger…</span>`;
+  else if(lc.error) ledgerHtml = `<span style="color:var(--ink-2)">${esc(lc.error)}</span>`;
+  else if(!lc.files || !lc.files.length) ledgerHtml = `<span style="color:var(--ink-2)">No ledger uploaded for this dealer yet.</span>`;
+  else ledgerHtml = `<div class="files">${lc.files.map(f => `<a class="flink" href="${esc(f.url)}" target="_blank" rel="noopener">⬇ ${esc(f.name)}</a>`).join("")}</div>`;
+
+  return `<tr class="dealer-detail"><td colspan="7"><div class="dealer-detail-wrap">
+    <div class="ledger-box"><span class="lbl">Ledger:</span>${ledgerHtml}</div>
+    <table style="width:100%;border-collapse:collapse">
+      <thead><tr><th>Invoice</th><th>Date</th><th>Due</th><th class="num">Total</th><th class="num">Outstanding</th><th>Status</th><th class="num">Ageing</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    ${paidCount>0 ? `<p class="sub" style="margin-top:8px">+ ${paidCount} fully paid invoice${paidCount===1?"":"s"} not shown.</p>` : ""}
+  </div></td></tr>`;
+}
+async function loadDealerLedger(dealer){
+  const key = dealer.toLowerCase();
+  if(ledgerCache[key] && (ledgerCache[key].loading || ledgerCache[key].files)) return;
+  ledgerCache[key] = { loading:true };
+  try{
+    const r = await api({ action:"dealerLedgers", token:AUTH.token, dealer });
+    ledgerCache[key] = r.ok ? { files: r.files||[] } : { error: r.error||"Could not load ledger." };
+  }catch(err){
+    ledgerCache[key] = { error: "Could not reach the server." };
+  }
+  if(partyMode==="dealer") renderParties();
 }
 $("partyToggle").addEventListener("click", e=>{
   const b = e.target.closest("button[data-p]"); if(!b) return;
@@ -711,17 +847,73 @@ $("partyToggle").addEventListener("click", e=>{
 });
 $("partySearch").addEventListener("input", renderParties);
 $("statusFilter").addEventListener("change", renderParties);
-$("dateFrom").addEventListener("change", renderParties);
-$("dateTo").addEventListener("change", renderParties);
-$("clearFilters").addEventListener("click", ()=>{ $("statusFilter").value=""; $("dateFrom").value=""; $("dateTo").value=""; $("partySearch").value=""; renderParties(); });
+$("invoiceRangeToggle").addEventListener("click", e => {
+  const b = e.target.closest("button[data-r]"); if(!b) return;
+  document.querySelectorAll("#invoiceRangeToggle button").forEach(x=>x.setAttribute("aria-selected", x===b));
+  const bounds = overviewRangeBounds(b.dataset.r);
+  $("dateFrom").value = bounds.from || "";
+  $("dateTo").value = bounds.to || "";
+  renderParties();
+});
+function deselectInvoiceRangeToggle(){ document.querySelectorAll("#invoiceRangeToggle button").forEach(x=>x.setAttribute("aria-selected", x.dataset.r==="all")); }
+$("dateFrom").addEventListener("change", ()=>{ deselectInvoiceRangeToggle(); renderParties(); });
+$("dateTo").addEventListener("change", ()=>{ deselectInvoiceRangeToggle(); renderParties(); });
+$("clearFilters").addEventListener("click", ()=>{
+  $("statusFilter").value=""; $("dateFrom").value=""; $("dateTo").value=""; $("partySearch").value="";
+  document.querySelectorAll("#invoiceRangeToggle button").forEach(x=>x.setAttribute("aria-selected", x.dataset.r==="all"));
+  renderParties();
+});
+$("ledgerUploadBtn").addEventListener("click", () => {
+  const dealer = $("ledgerDealerSelect").value;
+  const file = $("ledgerFileInput").files[0];
+  const statusEl = $("ledgerUploadStatus");
+  if(!dealer){ statusEl.textContent = "Pick a dealer first."; return; }
+  if(!file){ statusEl.textContent = "Choose a file first."; return; }
+  statusEl.textContent = "Uploading…";
+  $("ledgerUploadBtn").disabled = true;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    const base64 = String(reader.result).split(",")[1] || "";
+    try{
+      const r = await api({ action:"uploadDealerLedger", token:AUTH.token, dealer, filename:file.name, mimeType:file.type, base64 });
+      if(r.ok){
+        statusEl.textContent = `Uploaded "${file.name}" for ${dealer}.`;
+        delete ledgerCache[dealer.toLowerCase()];
+        $("ledgerFileInput").value = "";
+        if(expandedDealers.has(dealer)){ loadDealerLedger(dealer); renderParties(); }
+      } else {
+        statusEl.textContent = r.error || "Upload failed.";
+      }
+    }catch(err){
+      statusEl.textContent = "Could not reach the server.";
+    }
+    $("ledgerUploadBtn").disabled = false;
+  };
+  reader.onerror = () => { statusEl.textContent = "Could not read that file."; $("ledgerUploadBtn").disabled = false; };
+  reader.readAsDataURL(file);
+});
 $("partyTable").addEventListener("click", async e => {
-  const btn = e.target.closest("button[data-act='email-agent']"); if(!btn) return;
-  const agent = btn.dataset.agent; btn.disabled = true; const old = btn.textContent; btn.textContent = "Sending…";
-  try{
-    const r = await api({ action:"emailAgentOutstanding", token:AUTH.token, agent });
-    toast(r.ok ? `Emailed ${agent}'s outstanding list to ${r.emailedTo} (${r.count} invoice${r.count===1?"":"s"}).` : (r.error||"Could not send."));
-  }catch(err){ toast("Could not reach the server."); }
-  btn.disabled = false; btn.textContent = old;
+  const btn = e.target.closest("button[data-act='email-agent']");
+  if(btn){
+    const agent = btn.dataset.agent; btn.disabled = true; const old = btn.textContent; btn.textContent = "Sending…";
+    try{
+      const r = await api({ action:"emailAgentOutstanding", token:AUTH.token, agent });
+      toast(r.ok ? `Emailed ${agent}'s outstanding list to ${r.emailedTo} (${r.count} invoice${r.count===1?"":"s"}).` : (r.error||"Could not send."));
+    }catch(err){ toast("Could not reach the server."); }
+    btn.disabled = false; btn.textContent = old;
+    return;
+  }
+  const dRow = e.target.closest("tr.dealer-row");
+  if(dRow){
+    const dealer = dRow.dataset.dealer;
+    if(expandedDealers.has(dealer)){
+      expandedDealers.delete(dealer);
+    } else {
+      expandedDealers.add(dealer);
+      loadDealerLedger(dealer);
+    }
+    renderParties();
+  }
 });
 
 /* ---------- reminders ---------- */
